@@ -1,0 +1,1 @@
+gcc main.c -o wallpaper $(pkg-config --cflags --libs gio-2.0)

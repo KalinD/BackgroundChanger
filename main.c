@@ -4,6 +4,10 @@
 #include <stdio.h>
 #include <string.h>
 
+#include <gio/gio.h>
+
+#define BACKGROUND_SCHEMA_ID "org.gnome.desktop.background"
+
 void swap(unsigned short numbers[], size_t index1, size_t index2) {
     unsigned short temp = numbers[index1];
     numbers[index1] = numbers[index2];
@@ -70,6 +74,8 @@ int main() {
         indecies[i] = i;
     }
 
+    GSettings* backgroundSettings = g_settings_new(BACKGROUND_SCHEMA_ID);
+
     while (1) { 
         fisher_yates_shuffle(currentIndex, indecies);
         for (size_t i = 0U; i < currentIndex; ++i) {
@@ -78,14 +84,26 @@ int main() {
             char* bgPath = calloc(bgPathSize, sizeof(char));
             snprintf(bgPath, bgPathSize, "%s/%s", picturesPath, pictures[indecies[i]]);
 
-            const char baseCommand[] = "gsettings set org.gnome.desktop.background picture-uri-dark";
-            char command[1000];
-            snprintf(command, 1000, "%s %s", baseCommand, bgPath);
-            system(command);
+            gchar* uriImage = g_filename_to_uri(bgPath, NULL, NULL);
+            gboolean isSuccess = g_settings_set_string(backgroundSettings, "picture-uri-dark", uriImage);
+            if (false == isSuccess) {
+                printf("Was not able to update wallpaper");
+            } else {
+                printf("Updated wallpaper");
+            }
+            isSuccess = g_settings_set_string(backgroundSettings, "picture-uri", uriImage);
+            // TODO: Move this to a log file
+            if (false == isSuccess) {
+                printf("Was not able to update wallpaper");
+            } 
+            g_settings_sync();
+            g_free(uriImage);
             // Maybe not use sleep()?
+            // sleep(5 * 60);
             sleep(5);
             free(bgPath);
         }
     }
+    g_object_unref(backgroundSettings);
     return 0;
 }
