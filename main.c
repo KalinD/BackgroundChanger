@@ -28,26 +28,13 @@ int main() {
     char** pictures = calloc(currentSize, sizeof(char*));
 
     FILE *fp;
-    char homePath[256] = {0,};
     char path[1035];
 
-    // Get user home directory
-    fp = popen("/usr/bin/echo $HOME", "r");
-    if (fp == NULL) {
-        // printf("Failed to run command\n" );
-        exit(1);
-    }
-
-    if (NULL == fgets(homePath, sizeof(homePath), fp)) {
-        printf("Could not get $HOME path!\n");
-        exit(1);
-    }
-    homePath[strlen(homePath) - 1] = 0;
+    char* homePath = getenv("HOME");
     char picturesPath[256] = {0,};
     // Currently, default location is $HOME/Pictures/bgs
     snprintf(picturesPath, 255, "%s/Pictures/bgs", homePath);
-
-    pclose(fp);
+    
     /* Open the command for reading. */
     char lsCommand[256] = {0,};
     snprintf(lsCommand, 255, "/bin/ls %s", picturesPath); 
@@ -65,6 +52,10 @@ int main() {
         pictures[currentIndex] = calloc(sizeof(path), sizeof(char));
         strncpy(pictures[currentIndex], path, strlen(path));
         ++currentIndex;
+        if (currentIndex == currentSize) {
+            currentSize *= 2;
+            pictures = realloc(pictures, sizeof(char*) * currentSize);
+        }
     }
 
     // TODO: proper free
