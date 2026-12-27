@@ -1,0 +1,1 @@
+pkg-config --cflags gio-2.0 | tr ' ' '\n' > compile_flags.txt
