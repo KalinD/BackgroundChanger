@@ -1,0 +1,1 @@
+valgrind --leak-check=full --show-leak-kinds=definite,indirect --suppressions=/usr/share/glib-2.0/valgrind/glib.supp -v --log-file=valgrind.log ./wallpaper
