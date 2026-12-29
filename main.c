@@ -14,7 +14,7 @@
 
 #define BACKGROUND_SCHEMA_ID   "org.gnome.desktop.background"
 #define MINUTE_IN_SECONDS      60
-#define IMAGE_EXTENSIONS_COUNT 3
+#define IMAGE_EXTENSIONS_COUNT 4
 
 void swap(size_t numbers[], size_t index1, size_t index2);
 void fisherYatesShuffle(size_t n, size_t numbers[n]);
@@ -37,7 +37,7 @@ int main(int argc, char ** argv) {
     char picturesPath[256] = {0,};
     // Currently, default location is $HOME/Pictures/BackgroundChanger
     // snprintf(picturesPath, 255, "%s/Pictures/BackgroundChanger", homePath);
-    snprintf(picturesPath, 255, "%s/Pictures/BackgroundChanger", homePath);
+    snprintf(picturesPath, 255, "%s/Pictures/.BackgroundChanger", homePath);
 
     size_t currentSize = 4U;
     // TODO: proper free
@@ -224,7 +224,7 @@ int checkIsImageFile(char const * const * const basePath, size_t basePathLen, st
     free(res);
 
     char const * const fileName = file->d_name;
-    char const * const imageExtensions[IMAGE_EXTENSIONS_COUNT] = {"jpeg", "jpg", "png"};
+    char const * const imageExtensions[IMAGE_EXTENSIONS_COUNT] = {"jpeg", "jpg", "png", "webp"};
     const size_t fileNameLen = strlen(fileName);
     size_t dotPos;
     for (dotPos = fileNameLen; dotPos > 0; --dotPos) {
