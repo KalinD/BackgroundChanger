@@ -1,3 +1,4 @@
+#include <signal.h>
 #include <stddef.h>
 #include <time.h>
 #include <stdlib.h>
@@ -12,6 +13,10 @@
 #include <gio/gio.h>
 // #include <glib.h>
 
+char** pictures;
+size_t * indecies;
+size_t picturesCount;
+
 #define BACKGROUND_SCHEMA_ID   "org.gnome.desktop.background"
 #define MINUTE_IN_SECONDS      60
 #define IMAGE_EXTENSIONS_COUNT 4
@@ -19,12 +24,21 @@
 void swap(size_t numbers[], size_t index1, size_t index2);
 void fisherYatesShuffle(size_t n, size_t numbers[n]);
 int checkIsImageFile(char const * const * const basePath, size_t basePathLen, struct dirent* file);
-// size_t getNumberOfPicturesInDirectory(char const * const path);
 size_t getPicturesFromDirectory(char const * const path, char *** const pictures, size_t * const currentSize);
 void freePictures(char ***const pictures, size_t picturesCount);
 
+void handleClose(int signalNumber);
+
 int main(int argc, char ** argv) {
     srand(time(NULL));
+
+    // const struct sigaction * myAction = malloc(sizeof(struct sigaction));
+    struct sigaction myAction;
+    myAction.sa_handler = &handleClose;
+    myAction.sa_flags = 0;
+    struct sigaction oldAction;
+    sigaction(SIGINT, &myAction, &oldAction);
+    sigaction(SIGTERM, &myAction, &oldAction);
 
     // Get home path for pictures
     // Might make it changeable in the future
@@ -37,19 +51,19 @@ int main(int argc, char ** argv) {
     char picturesPath[256] = {0,};
     // Currently, default location is $HOME/Pictures/BackgroundChanger
     // snprintf(picturesPath, 255, "%s/Pictures/BackgroundChanger", homePath);
-    snprintf(picturesPath, 255, "%s/Pictures/.BackgroundChanger", homePath);
+    snprintf(picturesPath, 255, "%s/Pictures/BackgroundChanger", homePath);
 
     size_t currentSize = 4U;
     // TODO: proper free
-    char** pictures = calloc(currentSize, sizeof(char*));
+    pictures = calloc(currentSize, sizeof(char*));
     if (NULL == pictures) {
         fprintf(stderr, "Cannot allocate memory for pictures!\n");
         return 1;
     }
-    size_t picturesCount = getPicturesFromDirectory(picturesPath, &pictures, &currentSize);
+    picturesCount = getPicturesFromDirectory(picturesPath, &pictures, &currentSize);
 
     // TODO: proper free
-    size_t * indecies = calloc(picturesCount, sizeof(size_t));
+    indecies = calloc(picturesCount, sizeof(size_t));
     if (NULL == indecies) {
         fprintf(stderr, "Cannot allocate memory for indecies!\n");
         return 1;
@@ -132,7 +146,17 @@ int main(int argc, char ** argv) {
     free(pictures);
     free(indecies);
     g_object_unref(backgroundSettings);
+    printf("BackgroundChanger closed because source folder is empty!\n");
     return 0;
+}
+
+void handleClose(int signalNumber) {
+    // Ignore warning
+    (void) signalNumber;
+    freePictures(&pictures, picturesCount);
+    free(pictures);
+    free(indecies);
+    exit(0);
 }
 
 void freePictures(char ***const pictures, size_t picturesCount) {
@@ -153,7 +177,6 @@ size_t getPicturesFromDirectory(char const * const path, char *** const pictures
     while (NULL != (directory = readdir(picturesDir))) {
         // Skip . and .. from directory files
         if (FALSE == checkIsImageFile(&path, strlen(path), directory)) {
-            // printf("File %s is not image\n", directory->d_name);
             continue;
         }
         if (currentIndex == *currentSize){
@@ -200,6 +223,7 @@ int checkIsImageFile(char const * const * const basePath, size_t basePathLen, st
         return FALSE;
     }
     // +1  because of %s/%s in sptrintf a few lines down (/) and \0
+    // strlen does not include \0 in length
     snprintf(temp, basePathLen + 1U + strlen(file->d_name) + 1U, "%s/%s", *basePath, file->d_name);
     struct stat *res = calloc(1U, sizeof(struct stat));
     if (NULL == res) {
@@ -215,7 +239,6 @@ int checkIsImageFile(char const * const * const basePath, size_t basePathLen, st
     }
 
     if (!S_ISREG(res->st_mode)) {
-        // fprintf(stderr, "File %s is not an image, it is %0xd!\n", temp, (res->st_mode & S_IFMT));
         free(temp);
         free(res);
         return FALSE;
