@@ -1,4 +1,3 @@
-#include <signal.h>
 #include <time.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -15,32 +14,24 @@ void swap(size_t numbers[], size_t index1, size_t index2);
 void fisherYatesShuffle(size_t n, size_t numbers[n]);
 void freePictures(char ***const pictures, size_t picturesCount);
 
-void handleClose(int signalNumber);
-
+// TODO: Might pass folder path here through argv
 int main(int argc, char ** argv) {
+    // Ignore warning
+    (void) argc;
+    (void) argv;
+
     srand(time(NULL));
     init();
 
-    // const struct sigaction * myAction = malloc(sizeof(struct sigaction));
-    struct sigaction myAction;
-    myAction.sa_handler = &handleClose;
-    myAction.sa_flags = 0;
-    struct sigaction oldAction;
-    sigaction(SIGINT, &myAction, &oldAction);
-    sigaction(SIGTERM, &myAction, &oldAction);
-
     // Get home path for pictures
     // Might make it changeable in the future
-    char* homePath = getenv("HOME");
-    if (NULL == homePath) {
-        fprintf(stderr, "Could not get $HOME directory!\n");
-        return 1;
-    } 
+    char* homePath;
+    getHomePath(&homePath);
 
     char picturesPath[256] = {0,};
     // Currently, default location is $HOME/Pictures/BackgroundChanger
     // snprintf(picturesPath, 255, "%s/Pictures/BackgroundChanger", homePath);
-    snprintf(picturesPath, 255, "%s/Pictures/BackgroundChanger", homePath);
+    snprintf(picturesPath, 255, "%s/Pictures/.BackgroundChanger", homePath);
 
     size_t currentSize = 4U;
     // TODO: proper free
@@ -60,16 +51,8 @@ int main(int argc, char ** argv) {
 
     for(size_t i = 0U; i < picturesCount; ++i) {
         indecies[i] = i;
-    }
+    }    
 
-    // XDG_CURRENT_DESKTOP
-    
-    // if (NULL == backgroundSettings) {
-    //     fprintf(stderr ,"Could not access GNOME schema_id: %s\n", BACKGROUND_SCHEMA_ID);
-    //     return 1;
-    // }
-
-    // TODO: exit on Ctrl+C/Kill command (to continue loop even on empty folder)
     while (picturesCount > 0) { 
         fisherYatesShuffle(picturesCount, indecies);
         for (size_t i = 0U; i < picturesCount; ++i) {

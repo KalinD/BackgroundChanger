@@ -1,5 +1,9 @@
+/* GNOME source file for BackgroundChanger
+ * Will probably be renamed and updated to be handler for Linux*/
+
 #include "interface.h"
 
+#include <signal.h>
 #include <stdio.h>
 #include <gio/gio.h>
 #include <sys/types.h>
@@ -8,11 +12,18 @@
 
 #define BACKGROUND_SCHEMA_ID   "org.gnome.desktop.background"
 GSettings* backgroundSettings;
-// extern char** pictures;
 
 int checkIsImageFile(char const * const * const basePath, size_t basePathLen, struct dirent* file);
 
 void init() {
+    struct sigaction myAction;
+    myAction.sa_handler = &handleClose;
+    myAction.sa_flags = 0;
+    struct sigaction oldAction;
+    sigaction(SIGINT, &myAction, &oldAction);
+    sigaction(SIGTERM, &myAction, &oldAction);
+
+    // XDG_CURRENT_DESKTOP
     GSettingsSchemaSource * defaultSchema = g_settings_schema_source_get_default();
     if (NULL == defaultSchema) {
         fprintf(stderr, "Default Schema is NULL! Can't continue!\n");
@@ -24,13 +35,18 @@ void init() {
         exit(1);
     }
     g_settings_schema_unref(schemaRes);
+
+    // No need for NULL check (source: Trust me bro)
     backgroundSettings = g_settings_new(BACKGROUND_SCHEMA_ID);
+    // if (NULL == backgroundSettings) {
+    //     fprintf(stderr ,"Could not access GNOME schema_id: %s\n", BACKGROUND_SCHEMA_ID);
+    //     return 1;
+    // }
 }
 
 void deInit() {
     g_object_unref(backgroundSettings);
 }
-
 
 size_t getPicturesFromDirectory(char const * const path, char *** const pictures, size_t * const currentSize) {
     DIR* picturesDir = opendir(path);
@@ -148,4 +164,12 @@ void changeBackground(char const * const picturePath) {
 
     g_settings_sync();
     g_free(uriImage);
+}
+
+void getHomePath(char ** const homePath) {
+    *homePath = getenv("HOME");
+    if (NULL == homePath) {
+        fprintf(stderr, "Could not get $HOME directory!\n");
+        exit(1);
+    } 
 }
