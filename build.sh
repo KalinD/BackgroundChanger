@@ -1,1 +1,1 @@
-gcc main.c -g -Wall -Wextra -o wallpaper $(pkg-config --cflags --libs gio-2.0)
+gcc main.c gnome.c -g -Wall -Wextra -o wallpaper $(pkg-config --cflags --libs gio-2.0)
