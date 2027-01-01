@@ -31,7 +31,7 @@ int main(int argc, char ** argv) {
     char picturesPath[256] = {0,};
     // Currently, default location is $HOME/Pictures/BackgroundChanger
     // snprintf(picturesPath, 255, "%s/Pictures/BackgroundChanger", homePath);
-    snprintf(picturesPath, 255, "%s/Pictures/.BackgroundChanger", homePath);
+    snprintf(picturesPath, 255, "%s/Pictures/BackgroundChanger", homePath);
 
     size_t currentSize = 4U;
     // TODO: proper free

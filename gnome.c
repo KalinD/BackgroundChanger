@@ -66,7 +66,7 @@ size_t getPicturesFromDirectory(char const * const path, char *** const pictures
             (*currentSize) *= 2;
             *pictures = realloc(*pictures, sizeof(char*) * (*currentSize));
             if (NULL == (*pictures)) {
-                fprintf(stderr, "Cannot allocate memory for pictures!\n");
+                fprintf(stderr, "Cannot reallocate memory for pictures!\n");
                 exit(1);
             }
         }
@@ -117,7 +117,6 @@ int checkIsImageFile(char const * const * const basePath, size_t basePathLen, st
     free(res);
 
     char const * const fileName = file->d_name;
-    char const * const imageExtensions[IMAGE_EXTENSIONS_COUNT] = {"jpeg", "jpg", "png", "webp"};
     const size_t fileNameLen = strlen(fileName);
     size_t dotPos;
     for (dotPos = fileNameLen; dotPos > 0; --dotPos) {
