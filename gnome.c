@@ -156,7 +156,6 @@ void changeBackground(char const * const picturePath) {
         fprintf(stderr, "Was not able to update wallpaper\n");
     }
     isSuccess = g_settings_set_string(backgroundSettings, "picture-uri", uriImage);
-    // TODO: Move this to a log file
     if (!isSuccess) {
         fprintf(stderr, "Was not able to update wallpaper\n");
     }

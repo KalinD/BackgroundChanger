@@ -5,6 +5,7 @@
 #include <tchar.h>
 #include <strsafe.h>
 #include <stdio.h>
+#include <shlobj.h>
 
 void init() { /* Nothing required here so far */ }
 void deInit() { /* Nothing required here so far */ }
@@ -46,15 +47,14 @@ size_t getPicturesFromDirectory(char const * const path, char *** const pictures
     do {
         if (ffd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
             // "File" is directory
-            _tprintf(TEXT("  %s   <DIR>\n"), ffd.cFileName);
+            // _tprintf(TEXT("  %s   <DIR>\n"), ffd.cFileName);
             continue;
         } else {
             filesize.LowPart = ffd.nFileSizeLow;
             filesize.HighPart = ffd.nFileSizeHigh;
-            _tprintf(TEXT("  %s   %lld bytes\n"), ffd.cFileName, filesize.QuadPart);
+            // _tprintf(TEXT("  %s   %lld bytes\n"), ffd.cFileName, filesize.QuadPart);
         }
         if (currentIndex == *currentSize) {
-            _tprintf(TEXT("currentIndex == *currentSize\n"));
             (*currentSize) *= 2;
             *pictures = realloc(*pictures, sizeof(char*) * (*currentSize));
             if (NULL == (*pictures)) {
@@ -63,16 +63,12 @@ size_t getPicturesFromDirectory(char const * const path, char *** const pictures
             }
         }
         (*pictures)[currentIndex] = calloc(strlen(ffd.cFileName) + 1U, sizeof(char));
-
-        _tprintf(TEXT("(*pictures)[currentIndex] = calloc\n"));
         if (NULL == (*pictures)[currentIndex]) {
             _tprintf(TEXT("Cannot allocate memory for picture [%llu]!\n"), currentIndex);
             exit(1);
         }
         strcpy((*pictures)[currentIndex], ffd.cFileName);
-        _tprintf(TEXT("strcpy((*pictures)[currentIndex], ffd.cFileName)\n"));
         ++currentIndex;
-        _tprintf(TEXT("Update currentIndex: %lld\n"), currentIndex);
     }
     while (FindNextFile(hFind, &ffd) != 0);
     
@@ -93,7 +89,7 @@ size_t getPicturesFromDirectory(char const * const path, char *** const pictures
 
 void changeBackground(char const * const picturePath) {
     // LPWSTR test = L"C:\\Documents and Settings\\Owner\\My Documents\\Wallpapers\\wallpaper.png";
-    int result = SystemParametersInfo(SPI_SETDESKWALLPAPER, 0, picturePath, SPIF_UPDATEINIFILE);
+    int result = SystemParametersInfo(SPI_SETDESKWALLPAPER, 0, (PVOID*)picturePath, SPIF_UPDATEINIFILE);
     
     if (result) {
         _tprintf(TEXT("Updated wallpaper!\n"));
@@ -104,10 +100,10 @@ void changeBackground(char const * const picturePath) {
 }
 
 void getHomePath(char ** const homePath) {
-    // TODO: Currently requires script to be in C:\Users\<user>
     TCHAR Buffer[MAX_PATH];
-    // DWORD dwRet;
-    // dwRet = GetCurrentDirectory(MAX_PATH, Buffer);
-    GetCurrentDirectory(MAX_PATH, Buffer);
-    *homePath = Buffer;
+    if (FALSE == SHGetSpecialFolderPathA(HWND_DESKTOP, Buffer, CSIDL_PROFILE, FALSE)) {
+        _tprintf(TEXT("Could not get C:\\Users\\<user>\n"));
+        exit(1);
+    }
+    strncpy(*homePath, Buffer, strlen(Buffer));
 }

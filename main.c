@@ -14,6 +14,8 @@ void swap(size_t numbers[], size_t index1, size_t index2);
 void fisherYatesShuffle(size_t n, size_t numbers[n]);
 void freePictures(char ***const pictures, size_t picturesCount);
 
+ // TODO: Move fprintf and _tprintf to a log file
+
 // TODO: Might pass folder path here through argv
 int main(int argc, char ** argv) {
     // Ignore warning
@@ -34,16 +36,15 @@ int main(int argc, char ** argv) {
     snprintf(picturesPath, 255, "%s/Pictures/BackgroundChanger", homePath);
 
     size_t currentSize = 4U;
-    // TODO: proper free
     pictures = calloc(currentSize, sizeof(char*));
     if (NULL == pictures) {
         fprintf(stderr, "Cannot allocate memory for pictures!\n");
         return 1;
     }
-    picturesCount = getPicturesFromDirectory(picturesPath, &pictures, &currentSize);
 
-    // TODO: proper free
+    picturesCount = getPicturesFromDirectory(picturesPath, &pictures, &currentSize);
     indecies = calloc(picturesCount, sizeof(size_t));
+
     if (NULL == indecies) {
         fprintf(stderr, "Cannot allocate memory for indecies!\n");
         return 1;
